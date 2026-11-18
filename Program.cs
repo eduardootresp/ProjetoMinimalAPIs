@@ -1,8 +1,9 @@
 using System.Collections.Concurrent;
-using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using ProjetoMinimalApi.Models;
+using ProjetoMinimalApi.DTOs;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddValidation();
@@ -27,41 +28,63 @@ bool EmailJaExiste(string email, Guid? ignorarId = null)
 
 app.MapGet("/api/v1/", () => "Bem vindo a minimal API!");
 
-app.MapGet("/api/v1/usuarios/{id:guid}", (Guid id) =>
+var usuariosGroup = app.MapGroup("/api/v1/usuarios");
+
+
+
+// usuariosGroup.MapGet("/", () => Results.Ok(usuarios.Values.Select(ParaResposta)));
+
+usuariosGroup.MapGet("/{id:guid}", (Guid id) =>
 {
     if (!usuarios.TryGetValue(id, out var usuario))
         return (IResult)Results.NotFound();
+    var resposta = new ParaResposta(
+        usuario.Id,
+        usuario.Nome,
+        usuario.Email,
+        usuario.CriadoEm,
+        usuario.AtualizadoEm,
+        usuario.Ativo
+    );
+    return (IResult)Results.Ok(resposta);
 
-    return (IResult)Results.Ok(ParaResposta(usuario));
 });
 
-app.MapGet("/api/v1/usuarios", () => Results.Ok(usuarios.Values.Select(ParaResposta)));
-
-app.MapPost("/api/v1/usuarios", (NovoUsuario novoUsuario, IPasswordHasher<Usuario> passwordHasher) =>
+usuariosGroup.MapPost("/", (NovoUsuario novoUsuario, IPasswordHasher<Usuario> passwordHasher) =>
 {
     // Duplicidade é regra de negócio, não erro de formato: 409, não 400
     if (EmailJaExiste(novoUsuario.Email))
         return Results.Conflict(new{mensagem = "E-mail já em uso, tente usar um diferente."});
 
     var agora = DateTime.UtcNow;
+
     var usuario = new Usuario(
-        Guid.NewGuid(),
-        novoUsuario.Nome.Trim(),
-        NormalizarEmail(novoUsuario.Email),
-        string.Empty,
+        Id: Guid.NewGuid(),
+        Nome: novoUsuario.Nome.Trim(),
+        Email: NormalizarEmail(novoUsuario.Email),
+        Senha: string.Empty,
         CriadoEm: agora,
         AtualizadoEm: null,
-        true);
+        Ativo: true);
 
     var senhaHash = passwordHasher.HashPassword(usuario, novoUsuario.Senha);
     usuario = usuario with { Senha = senhaHash };
 
     usuarios[usuario.Id] = usuario;
 
-    return Results.Created($"/api/v1/usuarios/{usuario.Id}", ParaResposta(usuario));
+    var resposta = new ParaResposta(
+        usuario.Id,
+        usuario.Nome,
+        usuario.Email,
+        usuario.CriadoEm,
+        usuario.AtualizadoEm,
+        usuario.Ativo
+    );
+
+    return Results.Created($"/api/v1/usuarios/{usuario.Id}", resposta);
 });
 
-app.MapPut("/api/v1/usuarios/{id:guid}", (Guid id, AtualizarUsuario dados) =>
+usuariosGroup.MapPut("/{id:guid}", (Guid id, AtualizarUsuario dados) =>
 {
     if (!usuarios.TryGetValue(id, out var usuario))
         return (IResult)Results.NotFound();   
@@ -69,10 +92,20 @@ app.MapPut("/api/v1/usuarios/{id:guid}", (Guid id, AtualizarUsuario dados) =>
     var usuarioAtualizado = usuario with {Nome = dados.Nome.Trim(), Email = NormalizarEmail(dados.Email), AtualizadoEm = DateTime.UtcNow};
     usuarios[id] = usuarioAtualizado;
 
-    return (IResult)Results.Ok(ParaResposta(usuarioAtualizado));
+        var resposta = new ParaResposta(
+        usuarioAtualizado.Id,
+        usuarioAtualizado.Nome,
+        usuarioAtualizado.Email,
+        usuarioAtualizado.CriadoEm,
+        usuarioAtualizado.AtualizadoEm,
+        usuarioAtualizado.Ativo
+    );
+    return (IResult)Results.Ok(resposta);
 });
+    
+  
 
-app.MapPatch("/api/v1/usuarios/{id:guid}/desativacao", (Guid id) =>
+usuariosGroup.MapPatch("/{id:guid}/desativacao", (Guid id) =>
 {
     if (!usuarios.TryGetValue(id, out var usuario))
         return (IResult)Results.NotFound();
@@ -80,46 +113,19 @@ app.MapPatch("/api/v1/usuarios/{id:guid}/desativacao", (Guid id) =>
     var usuarioDesativado = usuario with {Ativo = false, AtualizadoEm=DateTime.UtcNow};
     usuarios[id] = usuarioDesativado;
 
-    return (IResult)Results.Ok(ParaResposta(usuarioDesativado));
+        var resposta = new ParaResposta(
+        usuarioDesativado.Id,
+        usuarioDesativado.Nome,
+        usuarioDesativado.Email,
+        usuarioDesativado.CriadoEm,
+        usuarioDesativado.AtualizadoEm,
+        usuarioDesativado.Ativo
+    );
+
+    return (IResult)Results.Ok(resposta);
 });
 
 app.Run();
-
-static object ParaResposta(Usuario u) => new {u.Id, u.Nome, u.Email, u.CriadoEm, u.AtualizadoEm, u.Ativo};
-public sealed record NovoUsuario
-{
-    [Required(ErrorMessage = "O nome é obrigatório.")]
-    public required string Nome { get; init; }
-
-    [Required(ErrorMessage = "O e-mail é obrigatório.")]
-    [EmailAddress(ErrorMessage = "O e-mail informado não é válido")]
-    public required string Email { get; init; }
-
-    [Required(ErrorMessage = "A senha é obrigatória.")]
-    [MinLength(8, ErrorMessage = "A senha deve ter pelo menos 8 caracteres.")]
-    public required string Senha { get; init; }
-
-}
-public sealed record Usuario
-(
-    Guid Id, 
-    string Nome, 
-    string Email, 
-    string Senha, 
-    DateTime CriadoEm, 
-    DateTime? AtualizadoEm, 
-    bool Ativo
-);
-public sealed record AtualizarUsuario
-{
-    [Required(ErrorMessage = "O nome é obrigatório.")]
-    public required string Nome { get; init; }
-
-    [Required(ErrorMessage = "O e-mail é obrigatório.")]
-    [EmailAddress(ErrorMessage = "O e-mail informado não é válido")]
-    public required string Email { get; init; }
-    public DateTime AtualizadoEm;
-}
 
 public class GlobalExceptionHandler : IExceptionHandler
 {
