@@ -1,0 +1,29 @@
+@baseUrl = http://localhost:5281/api/v1
+
+### 2. Requisição POST (Tradução do seu curl)
+POST {{baseUrl}}/usuarios
+Content-Type: application/json
+
+{
+    "nome": "Ana Silvag",
+    "email": "anaexg@emplo.com",
+    "senha": "abcderfgh"
+}
+
+####
+GET {{baseUrl}}/usuarios/0106401f-d926-4af8-9bf2-6c0a6d1e8d87
+
+### 3. Requisição GET (Listar todos os usuários)
+GET {{baseUrl}}/usuarios
+
+### 4. Requisição PUT (Atualizar usuário)
+PUT {{baseUrl}}/usuarios/0106401f-d926-4af8-9bf2-6c0a6d1e8d87
+Content-Type: application/json
+
+{
+  "nome": "Ana Souza11",
+  "email": "anasouza@exemplocom"
+}
+
+#### 5. Requisição PATCH (Desativar usuário)
+PATCH {{baseUrl}}/usuarios/0106401f-d926-4af8-9bf2-6c0a6d1e8d87/desativacao
