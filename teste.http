@@ -17,7 +17,7 @@ GET {{baseUrl}}/usuarios/37d16a11-64a0-4f9e-b8be-19a415e897a6
 GET {{baseUrl}}/usuarios
 
 ### 4. Requisição PUT (Atualizar usuário)
-PUT {{baseUrl}}/usuarios/aa0c875d-a775-4952-8072-dd1255490f42
+PUT {{baseUrl}}/usuarios/86fcc5ca-17f1-45e2-923a-6d9cf963d90e
 Content-Type: application/json
 
 {
