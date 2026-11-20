@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ProjetoMinimalApi.DTOs;
 
-public sealed record NovoUsuario
+public sealed record NovoUsuarioRequest
 {
     [Required(ErrorMessage = "O nome é obrigatório.")]
     public required string Nome { get; init; }
@@ -16,7 +16,7 @@ public sealed record NovoUsuario
     public required string Senha { get; init; }
 }
 
-public sealed record AtualizarUsuario
+public sealed record AtualizarUsuarioRequest
 {
     [Required(ErrorMessage = "O nome é obrigatório.")]
     public required string Nome { get; init; }
@@ -26,7 +26,7 @@ public sealed record AtualizarUsuario
     public required string Email { get; init;}    
 };
 
-public sealed record ParaResposta
+public sealed record UsuarioResponse
 (
     Guid Id,
     string Nome,

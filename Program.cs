@@ -5,16 +5,19 @@ using Microsoft.AspNetCore.Mvc;
 using ProjetoMinimalApi.Models;
 using ProjetoMinimalApi.DTOs;
 
+
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddValidation();
 builder.Services.AddProblemDetails();
 builder.Services.AddSingleton<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddTransient<AuditoriaOperacaoFilter>();
 
 var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseMiddleware<RequestTimingMiddleware>();
+app.UseMiddleware<ResponseEnvelopeMiddleware>();
 
 var usuarios = new ConcurrentDictionary<Guid, Usuario>();
 
@@ -28,17 +31,23 @@ bool EmailJaExiste(string email, Guid? ignorarId = null)
 
 app.MapGet("/api/v1/", () => "Bem vindo a minimal API!");
 
-var usuariosGroup = app.MapGroup("/api/v1/usuarios");
+var usuariosGroup = app.MapGroup("/api/v1/usuarios")
+    // 👉 APLICA O FILTER A TODOS OS ENDPOINTS DESTE GRUPO
+    .AddEndpointFilter<AuditoriaOperacaoFilter>();
 
-
-
-// usuariosGroup.MapGet("/", () => Results.Ok(usuarios.Values.Select(ParaResposta)));
+usuariosGroup.MapGet("/", () => 
+{
+    var respostas = usuarios.Values.Select(u => new UsuarioResponse(
+        u.Id, u.Nome, u.Email, u.CriadoEm, u.AtualizadoEm, u.Ativo
+    ));
+    return Results.Ok(respostas);    
+}); 
 
 usuariosGroup.MapGet("/{id:guid}", (Guid id) =>
 {
     if (!usuarios.TryGetValue(id, out var usuario))
         return (IResult)Results.NotFound();
-    var resposta = new ParaResposta(
+    var resposta = new UsuarioResponse(
         usuario.Id,
         usuario.Nome,
         usuario.Email,
@@ -50,7 +59,7 @@ usuariosGroup.MapGet("/{id:guid}", (Guid id) =>
 
 });
 
-usuariosGroup.MapPost("/", (NovoUsuario novoUsuario, IPasswordHasher<Usuario> passwordHasher) =>
+usuariosGroup.MapPost("/", (NovoUsuarioRequest novoUsuario, IPasswordHasher<Usuario> passwordHasher) =>
 {
     // Duplicidade é regra de negócio, não erro de formato: 409, não 400
     if (EmailJaExiste(novoUsuario.Email))
@@ -72,7 +81,7 @@ usuariosGroup.MapPost("/", (NovoUsuario novoUsuario, IPasswordHasher<Usuario> pa
 
     usuarios[usuario.Id] = usuario;
 
-    var resposta = new ParaResposta(
+    var resposta = new UsuarioResponse(
         usuario.Id,
         usuario.Nome,
         usuario.Email,
@@ -80,11 +89,10 @@ usuariosGroup.MapPost("/", (NovoUsuario novoUsuario, IPasswordHasher<Usuario> pa
         usuario.AtualizadoEm,
         usuario.Ativo
     );
-
     return Results.Created($"/api/v1/usuarios/{usuario.Id}", resposta);
 });
 
-usuariosGroup.MapPut("/{id:guid}", (Guid id, AtualizarUsuario dados) =>
+usuariosGroup.MapPut("/{id:guid}", (Guid id, AtualizarUsuarioRequest dados) =>
 {
     if (!usuarios.TryGetValue(id, out var usuario))
         return (IResult)Results.NotFound();   
@@ -92,7 +100,7 @@ usuariosGroup.MapPut("/{id:guid}", (Guid id, AtualizarUsuario dados) =>
     var usuarioAtualizado = usuario with {Nome = dados.Nome.Trim(), Email = NormalizarEmail(dados.Email), AtualizadoEm = DateTime.UtcNow};
     usuarios[id] = usuarioAtualizado;
 
-        var resposta = new ParaResposta(
+        var resposta = new UsuarioResponse(
         usuarioAtualizado.Id,
         usuarioAtualizado.Nome,
         usuarioAtualizado.Email,
@@ -113,7 +121,7 @@ usuariosGroup.MapPatch("/{id:guid}/desativacao", (Guid id) =>
     var usuarioDesativado = usuario with {Ativo = false, AtualizadoEm=DateTime.UtcNow};
     usuarios[id] = usuarioDesativado;
 
-        var resposta = new ParaResposta(
+        var resposta = new UsuarioResponse(
         usuarioDesativado.Id,
         usuarioDesativado.Nome,
         usuarioDesativado.Email,
@@ -159,3 +167,5 @@ public class GlobalExceptionHandler : IExceptionHandler
     }
 
 }
+
+

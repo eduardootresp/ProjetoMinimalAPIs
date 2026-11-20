@@ -5,19 +5,19 @@ POST {{baseUrl}}/usuarios
 Content-Type: application/json
 
 {
-    "Nome": "Ana Silva",
-    "Email": "anaexg@emplo.com",
+    "Nome": "Ana Silva II",
+    "Email": "anaexgg@emplo.com",
     "Senha": "abcderfgh"
 }
 
 #### Requisição GET (Buscar usuário por ID)
-GET {{baseUrl}}/usuarios/dded205c-0eb9-4fef-9af4-b3258bb63950
+GET {{baseUrl}}/usuarios/37d16a11-64a0-4f9e-b8be-19a415e897a6
 
 ### 3. Requisição GET (Listar todos os usuários)
 GET {{baseUrl}}/usuarios
 
 ### 4. Requisição PUT (Atualizar usuário)
-PUT {{baseUrl}}/usuarios/dded205c-0eb9-4fef-9af4-b3258bb63950
+PUT {{baseUrl}}/usuarios/aa0c875d-a775-4952-8072-dd1255490f42
 Content-Type: application/json
 
 {
@@ -26,4 +26,4 @@ Content-Type: application/json
 }
 
 #### 5. Requisição PATCH (Desativar usuário)
-PATCH {{baseUrl}}/usuarios/dded205c-0eb9-4fef-9af4-b3258bb63950/desativacao
+PATCH {{baseUrl}}/usuarios/7d5b6791-836f-4dfb-a73a-5e186720ec26/desativacao
