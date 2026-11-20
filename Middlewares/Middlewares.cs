@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text.Json;
+using Microsoft.Extensions.Options;
 
 
 public class RequestTimingMiddleware
@@ -50,10 +51,14 @@ public class RequestTimingMiddleware
 public class ResponseEnvelopeMiddleware
 {
     private readonly RequestDelegate _next;
+    private readonly JsonSerializerOptions _jsonSerializerOptions;
 
-    public ResponseEnvelopeMiddleware(RequestDelegate next)
+    public ResponseEnvelopeMiddleware(
+        RequestDelegate next,
+        IOptions<Microsoft.AspNetCore.Http.Json.JsonOptions> jsonOptions)
     {
         _next = next;
+        _jsonSerializerOptions = jsonOptions.Value.SerializerOptions;
     }
 
     public async Task InvokeAsync(HttpContext context)
@@ -68,7 +73,7 @@ public class ResponseEnvelopeMiddleware
         await _next(context);
         stopwatch.Stop();
 
-        if (context.Response.StatusCode >= 200 && context.Response.StatusCode < 300 &&
+        if (context.Response.StatusCode != StatusCodes.Status204NoContent &&
         context.Response.ContentType?.Contains("application/json") == true)
         {
             responseBodyStream.Seek(0, SeekOrigin.Begin);
@@ -85,15 +90,12 @@ public class ResponseEnvelopeMiddleware
             var envelope = new
             {
                 dados_resposta = JsonSerializer.Deserialize<JsonElement>(originalResponseBody),
-                timestamp_resposta = DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss"),
+                timestamp_resposta = DateTime.UtcNow.ToString("dd/MM/yyyy HH:mm:ss"),
                 tempo_da_resposta = $"{stopwatch.ElapsedMilliseconds} ms"
             };
 
             context.Response.ContentType = "application/json";
-            await JsonSerializer.SerializeAsync(originalBodyStream, envelope, new JsonSerializerOptions
-            {
-                PropertyNamingPolicy = null
-            });
+            await JsonSerializer.SerializeAsync(originalBodyStream, envelope, _jsonSerializerOptions);
         }
         else
         {

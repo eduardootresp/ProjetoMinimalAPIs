@@ -35,3 +35,5 @@ public sealed record UsuarioResponse
     DateTime? AtualizadoEm,
     bool Ativo
 );
+
+public sealed record ErroResponse(string Codigo, string Mensagem);

@@ -1,12 +1,23 @@
 using System.Collections.Concurrent;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
 using ProjetoMinimalApi.Models;
 using ProjetoMinimalApi.DTOs;
+using System.Text.Json.Serialization;
+using System.Text.Encodings.Web;
+using System.Text.Json;
 
 
 var builder = WebApplication.CreateBuilder(args);
+// CONFIGURAÇÃO GLOBAL DO JSON PARA ATENDER AO CONTRATO
+builder.Services.Configure<Microsoft.AspNetCore.Http.Json.JsonOptions>(options =>
+{
+    options.SerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower; // snake_case
+    options.SerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull; // Omite nulos
+    options.SerializerOptions.Converters.Add(new CustomDateTimeConverter());
+    options.SerializerOptions.Converters.Add(new CustomNullableDateTimeConverter());
+    options.SerializerOptions.Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
+});
 builder.Services.AddValidation();
 builder.Services.AddProblemDetails();
 builder.Services.AddSingleton<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
@@ -46,7 +57,7 @@ usuariosGroup.MapGet("/", () =>
 usuariosGroup.MapGet("/{id:guid}", (Guid id) =>
 {
     if (!usuarios.TryGetValue(id, out var usuario))
-        return (IResult)Results.NotFound();
+        return Results.NotFound(new ErroResponse("nao_encontrado", "Usuário não encontrado."));
     var resposta = new UsuarioResponse(
         usuario.Id,
         usuario.Nome,
@@ -63,7 +74,7 @@ usuariosGroup.MapPost("/", (NovoUsuarioRequest novoUsuario, IPasswordHasher<Usua
 {
     // Duplicidade é regra de negócio, não erro de formato: 409, não 400
     if (EmailJaExiste(novoUsuario.Email))
-        return Results.Conflict(new{mensagem = "E-mail já em uso, tente usar um diferente."});
+        return Results.Conflict(new ErroResponse("EMAIL_DUPLICADO", "E-mail já em uso, tente usar um diferente."));
 
     var agora = DateTime.UtcNow;
 
@@ -95,7 +106,7 @@ usuariosGroup.MapPost("/", (NovoUsuarioRequest novoUsuario, IPasswordHasher<Usua
 usuariosGroup.MapPut("/{id:guid}", (Guid id, AtualizarUsuarioRequest dados) =>
 {
     if (!usuarios.TryGetValue(id, out var usuario))
-        return (IResult)Results.NotFound();   
+        return Results.NotFound(new ErroResponse("nao_encontrado", "Usuário não encontrado."));   
 
     var usuarioAtualizado = usuario with {Nome = dados.Nome.Trim(), Email = NormalizarEmail(dados.Email), AtualizadoEm = DateTime.UtcNow};
     usuarios[id] = usuarioAtualizado;
@@ -116,7 +127,7 @@ usuariosGroup.MapPut("/{id:guid}", (Guid id, AtualizarUsuarioRequest dados) =>
 usuariosGroup.MapPatch("/{id:guid}/desativacao", (Guid id) =>
 {
     if (!usuarios.TryGetValue(id, out var usuario))
-        return (IResult)Results.NotFound();
+        return Results.NotFound(new ErroResponse("nao_encontrado", "Usuário não encontrado."));
 
     var usuarioDesativado = usuario with {Ativo = false, AtualizadoEm=DateTime.UtcNow};
     usuarios[id] = usuarioDesativado;
@@ -153,14 +164,9 @@ public class GlobalExceptionHandler : IExceptionHandler
 
         httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
 
-        await httpContext.Response.WriteAsJsonAsync(
-            new ProblemDetails
-            {
-                Status = StatusCodes.Status500InternalServerError,
-                Title = "Erro interno no servidor",
-                Detail = "Ocorreu um erro inesperado. Tente novamente mais tarde."
-            },
-            cancellationToken);
+        var erro = new ErroResponse("ERRO_INTERNO", "Ocorreu um erro inesperado. Tente novamente mais tarde.");
+
+        await httpContext.Response.WriteAsJsonAsync(erro, cancellationToken);
 
         return true;
        
@@ -168,4 +174,26 @@ public class GlobalExceptionHandler : IExceptionHandler
 
 }
 
+public class CustomDateTimeConverter : JsonConverter<DateTime>
+{
+    public override DateTime Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    => DateTime.Parse(reader.GetString()!);
+
+    public override void Write(Utf8JsonWriter writer, DateTime value, JsonSerializerOptions options)
+        => writer.WriteStringValue(value.ToString("dd/MM/yyyy HH:mm:ss"));
+}
+
+public class CustomNullableDateTimeConverter : JsonConverter<DateTime?>
+{
+    public override DateTime? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    => string.IsNullOrEmpty(reader.GetString()) ? null : DateTime.Parse(reader.GetString()!);
+
+    public override void Write(Utf8JsonWriter writer, DateTime? value, JsonSerializerOptions options)
+    {
+        if (value.HasValue)
+            writer.WriteStringValue(value.Value.ToString("dd/MM/yyyy HH:mm:ss"));
+        else
+            writer.WriteNullValue();
+    }
+}
 
