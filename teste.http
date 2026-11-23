@@ -1,5 +1,7 @@
 @baseUrl = http://localhost:5281/api/v1
 
+### Incluir cenários de erros também, como por exemplo, tentar buscar um usuário que não existe, ou tentar atualizar um usuário com dados inválidos.
+
 ### 2. Requisição POST (Tradução do seu curl)
 POST {{baseUrl}}/usuarios
 Content-Type: application/json
@@ -11,13 +13,13 @@ Content-Type: application/json
 }
 
 #### Requisição GET (Buscar usuário por ID)
-GET {{baseUrl}}/usuarios/37d16a11-64a0-4f9e-b8be-19a415e897a6
+GET {{baseUrl}}/usuarios/dfcba1ba-272b-41cd-9045-4e239db553dc
 
 ### 3. Requisição GET (Listar todos os usuários)
 GET {{baseUrl}}/usuarios
 
 ### 4. Requisição PUT (Atualizar usuário)
-PUT {{baseUrl}}/usuarios/86fcc5ca-17f1-45e2-923a-6d9cf963d90e
+PUT {{baseUrl}}/usuarios/dfcba1ba-272b-41cd-9045-4e239db553dc
 Content-Type: application/json
 
 {
@@ -26,4 +28,4 @@ Content-Type: application/json
 }
 
 #### 5. Requisição PATCH (Desativar usuário)
-PATCH {{baseUrl}}/usuarios/7d5b6791-836f-4dfb-a73a-5e186720ec26/desativacao
+PATCH {{baseUrl}}/usuarios/dfcba1ba-272b-41cd-9045-4e239db553dc/desativacao

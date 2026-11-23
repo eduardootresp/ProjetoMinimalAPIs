@@ -1,0 +1,21 @@
+   <!DOCTYPE html>
+   <html>
+   <body>
+       <h2>Teste de CORS</h2>
+       <button onclick="testarApi()">Chamar API</button>
+       <pre id="resultado"></pre>
+
+       <script>
+           async function testarApi() {
+               try {
+                   // Substitua pela URL real da sua API rodando localmente
+                   const response = await fetch('http://localhost:5281/api/v1/usuarios');
+                   const data = await response.json();
+                   document.getElementById('resultado').innerText = JSON.stringify(data, null, 2);
+               } catch (error) {
+                   document.getElementById('resultado').innerText = 'Erro de CORS ou rede: ' + error.message;
+               }
+           }
+       </script>
+   </body>
+   </html>

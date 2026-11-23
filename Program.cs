@@ -6,6 +6,7 @@ using ProjetoMinimalApi.DTOs;
 using System.Text.Json.Serialization;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using Microsoft.AspNetCore.Cors;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -23,10 +24,30 @@ builder.Services.AddProblemDetails();
 builder.Services.AddSingleton<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddTransient<AuditoriaOperacaoFilter>();
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("PoliticaFrontend", policy =>
+    {
+        var AllowedOrigins = builder.Configuration.GetSection("CorsSetting:AllowedOrigins").Get<string[]>();
+
+        if (AllowedOrigins != null && AllowedOrigins.Any())
+        {
+            policy.WithOrigins(AllowedOrigins)
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+        }
+    });
+});
+
 
 var app = builder.Build();
 
+var logger = app.Logger;
+logger.LogInformation("API Minimal inicializada com sucesso. {Environment}", builder .Environment.EnvironmentName);
+
 app.UseExceptionHandler();
+// Deve vir ANTES do UseRouting / MapGet / MapGroup
+app.UseCors("PoliticaFrontend"); 
 app.UseMiddleware<RequestTimingMiddleware>();
 app.UseMiddleware<ResponseEnvelopeMiddleware>();
 
@@ -74,7 +95,7 @@ usuariosGroup.MapPost("/", (NovoUsuarioRequest novoUsuario, IPasswordHasher<Usua
 {
     // Duplicidade é regra de negócio, não erro de formato: 409, não 400
     if (EmailJaExiste(novoUsuario.Email))
-        return Results.Conflict(new ErroResponse("EMAIL_DUPLICADO", "E-mail já em uso, tente usar um diferente."));
+        return Results.Conflict(new ErroResponse("email_duplicado", "E-mail já em uso, tente usar um diferente."));
 
     var agora = DateTime.UtcNow;
 
@@ -89,8 +110,9 @@ usuariosGroup.MapPost("/", (NovoUsuarioRequest novoUsuario, IPasswordHasher<Usua
 
     var senhaHash = passwordHasher.HashPassword(usuario, novoUsuario.Senha);
     usuario = usuario with { Senha = senhaHash };
-
     usuarios[usuario.Id] = usuario;
+
+    logger.LogInformation("Novo usuário criado com sucesso. UserId: {UserId}, Email: {Email}", usuario.Id, usuario.Email);
 
     var resposta = new UsuarioResponse(
         usuario.Id,
@@ -122,7 +144,6 @@ usuariosGroup.MapPut("/{id:guid}", (Guid id, AtualizarUsuarioRequest dados) =>
     return (IResult)Results.Ok(resposta);
 });
     
-  
 
 usuariosGroup.MapPatch("/{id:guid}/desativacao", (Guid id) =>
 {
@@ -164,7 +185,7 @@ public class GlobalExceptionHandler : IExceptionHandler
 
         httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
 
-        var erro = new ErroResponse("ERRO_INTERNO", "Ocorreu um erro inesperado. Tente novamente mais tarde.");
+        var erro = new ErroResponse("erro_interno", "Ocorreu um erro inesperado. Tente novamente mais tarde.");
 
         await httpContext.Response.WriteAsJsonAsync(erro, cancellationToken);
 
