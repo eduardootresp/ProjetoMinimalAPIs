@@ -1,23 +1,28 @@
 @baseUrl = http://localhost:5281/api/v1
 
 ### 1. Cadastro de usuário válido (`201`) // Requisição POST
+# @name criarUsuario
 POST {{baseUrl}}/usuarios
 Content-Type: application/json
 
 {
     "Nome": "Ana Silva",
-    "Email": "anaexgg@emplo.com",
+    "Email": "ana-{{$guid}}@example.com",
     "Senha": "abcderfgh"
 }
 
+###
+# Execute o POST acima antes destas requisições para obter o ID criado.
+@idUsuario = {{criarUsuario.response.body.$.dados_resposta.id}}
+
 #### 1. Consulta pelo ID criado (`200`) // Requisição GET (Buscar usuário por ID) 
-GET {{baseUrl}}/usuarios/dfcba1ba-272b-41cd-9045-4e239db553dc
+GET {{baseUrl}}/usuarios/{{idUsuario}}
 
 ### 2. Listagem de usuários (`200`) // Requisição GET (Listar todos os usuários)
 GET {{baseUrl}}/usuarios
 
 ### 3. Atualização dos dados de um usuário (`200`) // Requisição PUT (Atualizar usuário)
-PUT {{baseUrl}}/usuarios/dfcba1ba-272b-41cd-9045-4e239db553dc
+PUT {{baseUrl}}/usuarios/{{idUsuario}}
 Content-Type: application/json
 
 {
@@ -26,7 +31,7 @@ Content-Type: application/json
 }
 
 #### 4. Desativação e consulta posterior com `ativo: false` // Requisição PATCH (Desativar usuário)
-PATCH {{baseUrl}}/usuarios/dfcba1ba-272b-41cd-9045-4e239db553dc/desativacao
+PATCH {{baseUrl}}/usuarios/{{idUsuario}}/desativacao
 
 #### 5. Consulta de ID inexistente (`404`) // Requisição GET (Buscar usuário por ID inexistente)
 GET {{baseUrl}}/usuarios/id-inexistente

@@ -48,3 +48,5 @@ Ele registra o detalhe completo do erro (com Stack Trace) *apenas* no log do ser
 
 *Este projeto implementa dados em memória, que serão perdidos quando a aplicação reiniciar. Servindo de teste para aplicação em servidores.
 1- **ConcurrentDictionary<Guid, Usuario>**, utilizando essa ferramenta para considerar requisições concorrentes.
+
+*Este projeto implementa o arquivo **ApiUsuariois.htt** para testar as requisições que estão em ordem conforme pedido nas orientações do projeto. Para criar o primeiro Id-Guid é necessário fazer o passo 1. Requisição POST, os demais vão se basear nessa informação para poder concluir com êxito as requisições seguintes, como GET, PUT e PATCH.
