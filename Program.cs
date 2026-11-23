@@ -79,6 +79,7 @@ usuariosGroup.MapGet("/{id:guid}", (Guid id) =>
 {
     if (!usuarios.TryGetValue(id, out var usuario))
         return Results.NotFound(new ErroResponse("nao_encontrado", "Usuário não encontrado."));
+        
     var resposta = new UsuarioResponse(
         usuario.Id,
         usuario.Nome,

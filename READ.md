@@ -45,3 +45,6 @@ prevenindo vazamento de dados sensíveis em ferramentas de monitoramento.
 3- **Tratamento Global de Exceções:** o 'GlobalExecptionHandler' intercepta qualquer exceção não tratada ('500 Internal Server Errror').
 Ele registra o detalhe completo do erro (com Stack Trace) *apenas* no log do servidor, enquanto retorna ao cliente uma resposta JSON padronizada e genérica ('Error Response'), sem expor detalhes internos do sistema.
 4- **Códigos HTTP Coerentes:** A API retorna '400' para falhas de validação de DTO, '404' para recursos inexistentes, '409' para conflitos de regra de negócio (e-mail duplicado) e '500' para falhas inesperadas do servidor.
+
+*Este projeto implementa dados em memória, que serão perdidos quando a aplicação reiniciar. Servindo de teste para aplicação em servidores.
+1- **ConcurrentDictionary<Guid, Usuario>**, utilizando essa ferramenta para considerar requisições concorrentes.

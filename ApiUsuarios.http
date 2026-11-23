@@ -1,0 +1,79 @@
+@baseUrl = http://localhost:5281/api/v1
+
+### 1. Cadastro de usuário válido (`201`) // Requisição POST
+POST {{baseUrl}}/usuarios
+Content-Type: application/json
+
+{
+    "Nome": "Ana Silva",
+    "Email": "anaexgg@emplo.com",
+    "Senha": "abcderfgh"
+}
+
+#### 1. Consulta pelo ID criado (`200`) // Requisição GET (Buscar usuário por ID) 
+GET {{baseUrl}}/usuarios/dfcba1ba-272b-41cd-9045-4e239db553dc
+
+### 2. Listagem de usuários (`200`) // Requisição GET (Listar todos os usuários)
+GET {{baseUrl}}/usuarios
+
+### 3. Atualização dos dados de um usuário (`200`) // Requisição PUT (Atualizar usuário)
+PUT {{baseUrl}}/usuarios/dfcba1ba-272b-41cd-9045-4e239db553dc
+Content-Type: application/json
+
+{
+  "Nome": "Ana Souza",
+  "Email": "anasouza@exemplocom"
+}
+
+#### 4. Desativação e consulta posterior com `ativo: false` // Requisição PATCH (Desativar usuário)
+PATCH {{baseUrl}}/usuarios/dfcba1ba-272b-41cd-9045-4e239db553dc/desativacao
+
+#### 5. Consulta de ID inexistente (`404`) // Requisição GET (Buscar usuário por ID inexistente)
+GET {{baseUrl}}/usuarios/id-inexistente
+
+#### 6. Tentativa de cadastrar e-mail duplicado (`409`) // Requisição POST (Cadastrar usuário com e-mail já existente)
+POST {{baseUrl}}/usuarios
+Content-Type: application/json
+
+{
+    "Nome": "Claudia Souza",
+    "Email": "anasouza@exemplocom",
+    "Senha": "asdfqwefd"
+}
+
+#### 7. Envio de dados inválidos (`400`). // Requisição POST (Cadastrar usuário com dados inválidos)
+POST {{baseUrl}}/usuarios 
+Content-Type: application/json
+
+{
+    "Nome": "",
+    "Email": "anaexggemplo.com",
+    "Senha": "abc"
+}
+
+#### 8. Ausência de `senha` e `senha_hash` em todas as respostas // Requisição GET (Listar todos os usuários)
+#### 9. Formato `snake_case`, omissão de nulos e envelope de resposta 
+GET {{baseUrl}}/usuarios
+
+### 10. Evidência de middleware, Endpoint Filter e log
+# Reproduza com `dotnet run --launch-profile http` e execute as duas requisições abaixo.
+# Confira o terminal da API: a primeira gera o log REQ do middleware; a segunda gera
+# AUDIT INÍCIO/FIM do filtro, o log de criação e o log REQ do middleware.
+# O header X-User-Id deve aparecer na auditoria. Senhas e corpos não são registrados.
+GET {{baseUrl}}/usuarios
+
+###
+# Exemplo esperado no terminal (valores de ID e tempo variam):
+# [AUDIT INÍCIO] POST /api/v1/usuarios | ID: N/A | Usuário: demonstracao
+# Novo usuário criado com sucesso. UserId: <guid>, Email: <email gerado>
+# [AUDIT FIM] POST /api/v1/usuarios | Status: 201 | Tempo: <ms>
+# REQ [POST] /api/v1/usuarios | Status: 201 | Tempo: <ms>
+POST {{baseUrl}}/usuarios
+Content-Type: application/json
+X-User-Id: demonstracao
+
+{
+  "Nome": "Usuário de demonstração",
+  "Email": "demo-{{$guid}}@example.com",
+  "Senha": "senha-temporaria"
+}

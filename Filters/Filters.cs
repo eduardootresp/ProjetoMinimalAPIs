@@ -40,7 +40,9 @@ public class AuditoriaOperacaoFilter : IEndpointFilter
         var result = await next(context);
         
         stopwatch.Stop();
-        var statusCode = httpContext.Response.StatusCode;
+        var statusCode = result is IStatusCodeHttpResult statusResult
+            ? statusResult.StatusCode ?? httpContext.Response.StatusCode
+            : httpContext.Response.StatusCode;
 
         // 4. Loga o resultado da operação
         _logger.LogInformation(
