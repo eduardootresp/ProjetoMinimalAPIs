@@ -11,14 +11,13 @@ Content-Type: application/json
     "Senha": "abcderfgh"
 }
 
-###
-# Execute o POST acima antes destas requisições para obter o ID criado.
+#### Execute o POST acima antes destas requisições para obter o ID criado.
 @idUsuario = {{criarUsuario.response.body.$.dados_resposta.id}}
 
-#### 1. Consulta pelo ID criado (`200`) // Requisição GET (Buscar usuário por ID) 
+#### 2. Consulta pelo ID criado (`200`) // Requisição GET (Buscar usuário por ID) 
 GET {{baseUrl}}/usuarios/{{idUsuario}}
 
-### 2. Listagem de usuários (`200`) // Requisição GET (Listar todos os usuários)
+### 2.1. Listagem de usuários (`200`) // Requisição GET (Listar todos os usuários)
 GET {{baseUrl}}/usuarios
 
 ### 3. Atualização dos dados de um usuário (`200`) // Requisição PUT (Atualizar usuário)
@@ -30,8 +29,29 @@ Content-Type: application/json
   "Email": "anasouza@exemplocom"
 }
 
+#### 3.1. Atualização com dados inválidos (`400`) // Requisição PUT (Atualizar usuário com dados inválidos)
+PUT {{baseUrl}}/usuarios/{{idUsuario}}
+Content-Type: application/json
+
+{
+  "Nome": "",
+  "Email": "anasouza@exemplocom"
+}
+
+#### 3.2. Atualização de ID inexistente (`404`) // Requisição PUT (Atualizar usuário com ID inexistente)
+PUT {{baseUrl}}/usuarios/idinexistente
+Content-Type: application/json
+
+{
+  "Nome": "Ana Souza",
+  "Email": "anasouza@exemplocom"
+}
+
 #### 4. Desativação e consulta posterior com `ativo: false` // Requisição PATCH (Desativar usuário)
 PATCH {{baseUrl}}/usuarios/{{idUsuario}}/desativacao
+
+#### 4.1. Desativação de ID inexistente (`404`) // Requisição PATCH (Desativar usuário com ID inexistente)
+PATCH {{baseUrl}}/usuarios/idinexistente/desativacao
 
 #### 5. Consulta de ID inexistente (`404`) // Requisição GET (Buscar usuário por ID inexistente)
 GET {{baseUrl}}/usuarios/id-inexistente

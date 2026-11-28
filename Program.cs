@@ -1,12 +1,8 @@
-using System.Collections.Concurrent;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Diagnostics;
 using ProjetoMinimalApi.Models;
-using ProjetoMinimalApi.DTOs;
 using System.Text.Json.Serialization;
 using System.Text.Encodings.Web;
 using System.Text.Json;
-using Microsoft.AspNetCore.Cors;
 using static Services;
 
 
@@ -59,33 +55,7 @@ app.MapUsuariosEndpoints();
 
 app.Run();
 
-public class GlobalExceptionHandler : IExceptionHandler
-{
-    private readonly ILogger<GlobalExceptionHandler> _logger;
 
-    public GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger)
-    {
-        _logger = logger;
-    }
-
-    public async ValueTask<bool> TryHandleAsync(
-        HttpContext httpContext,
-        Exception exception,
-        CancellationToken cancellationToken)
-    {
-        _logger.LogError(exception, "Erro não tratado.");
-
-        httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
-
-        var erro = new ErroResponse("erro_interno", "Ocorreu um erro inesperado. Tente novamente mais tarde.");
-
-        await httpContext.Response.WriteAsJsonAsync(erro, cancellationToken);
-
-        return true;
-       
-    }
-
-}
 
 
 
