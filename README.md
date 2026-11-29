@@ -78,15 +78,15 @@ Pedido em:
 Por padrão os navegadores aplicam a política de mesma origem por motivos de segurança. Para evitar que um site malicioso faça 
 requisições JavaScript para a nossa API a fim de roubar dados de usuários por exemplo.
 
-Para permiri que nosso frontend legítimo consuma a API precisamos configurar o CORS. Por isso criei uma lista estrita de origens permitidas diretamente no appsetting.json.
+Para permirtir que nosso frontend legítimo consuma a API precisamos configurar o CORS. Por isso criei uma lista estrita de origens permitidas diretamente no appsetting.json.
 
 -Para testar
-Para testar use ferramentas como POSTMAN. Http do VsCode não sofrem restrições do CORS, pois eles não são navegadores.
+Para testar use ferramentas como POSTMAN ou recomendado use o Live Server. Http do VsCode não sofrem restrições do CORS, pois eles não são navegadores.
 Eles ignoraram essa política de segurança.
 
 -Testar no Navegador:
 
-1. Crie um arquivo simples chamado `teste-cors.html` no seu computador: 
+1. Crie um arquivo simples chamado `teste-cors.html` no seu computador ou pode usar o já criado neste projeto: 
 ### ATENÇÃO ###
 -Este projeto já implementa na pasta TesteFrontend/teste-cors.html. Recomendo utilizar a extensão: "Live Server" para executar
 ```html
