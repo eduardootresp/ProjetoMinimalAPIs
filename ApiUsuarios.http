@@ -87,7 +87,7 @@ GET {{baseUrl}}/usuarios
 # O header X-User-Id deve aparecer na auditoria. Senhas e corpos não são registrados.
 GET {{baseUrl}}/usuarios
 
-###
+### 11. Evidência de auditoria de criação de usuário
 # Exemplo esperado no terminal (valores de ID e tempo variam):
 # [AUDIT INÍCIO] POST /api/v1/usuarios | ID: N/A | Usuário: demonstracao
 # Novo usuário criado com sucesso. UserId: <guid>, Email: <email gerado>
@@ -102,3 +102,6 @@ X-User-Id: demonstracao
   "Email": "demo-{{$guid}}@example.com",
   "Senha": "senha-temporaria"
 }
+
+### 12. Forçar Erro 500 (Teste do GlobalExceptionHandler e Envelope)
+GET {{baseUrl}}/usuarios/erro500

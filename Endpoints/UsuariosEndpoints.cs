@@ -26,6 +26,11 @@ public static class UsuarioEndpoints
             return Results.Ok(respostas);    
         }); 
 
+        usuariosGroup.MapGet("/erro500", () => 
+        {
+            throw new InvalidCastException("Este é um erro forçado intecionalmente para demonstrar o GlobalExceptionHandler");
+        });
+
         usuariosGroup.MapGet("/{id:guid}", (Guid id) =>
         {
             if (!_usuarios.TryGetValue(id, out var usuario))
